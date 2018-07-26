@@ -18,30 +18,12 @@ package common
 
 import (
 	"fmt"
-	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/kubernetes/fake"
-
-	"github.com/argoproj/argo-events/pkg/apis/sensor/v1alpha1"
 )
-
-func TestRetryableKubeAPIError(t *testing.T) {
-	errUnAuth := errors.NewUnauthorized("reason")
-	errNotFound := errors.NewNotFound(v1alpha1.Resource("sensor"), "hello")
-	errForbidden := errors.NewForbidden(v1alpha1.Resource("sensor"), "hello", nil)
-	errInvalid := errors.NewInvalid(v1alpha1.Kind("core/data"), "hello", nil)
-	errMethodNotSupported := errors.NewMethodNotSupported(v1alpha1.Resource("sensor"), "action")
-
-	assert.True(t, IsRetryableKubeAPIError(errUnAuth))
-	assert.False(t, IsRetryableKubeAPIError(errNotFound))
-	assert.False(t, IsRetryableKubeAPIError(errForbidden))
-	assert.False(t, IsRetryableKubeAPIError(errInvalid))
-	assert.False(t, IsRetryableKubeAPIError(errMethodNotSupported))
-}
 
 func TestDefaultConfigMapName(t *testing.T) {
 	res := DefaultConfigMapName("controller")
@@ -60,22 +42,4 @@ func TestServerResourceForGroupVersionKind(t *testing.T) {
 	fmt.Println(err)
 	assert.NotNil(t, err)
 	assert.Nil(t, apiResource)
-}
-
-func TestResolveNamespace(t *testing.T) {
-	defer os.Unsetenv(EnvVarNamespace)
-
-	RefreshNamespace()
-	assert.Equal(t, "default", DefaultSensorControllerNamespace)
-
-	// TODO: now write the namespace file
-
-	// now set the env variable
-	err := os.Setenv(EnvVarNamespace, "test")
-	if err != nil {
-		t.Error(err)
-	}
-
-	RefreshNamespace()
-	assert.Equal(t, "test", DefaultSensorControllerNamespace)
 }
