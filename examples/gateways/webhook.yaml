@@ -25,12 +25,5 @@ spec:
         targetPort: 12000
     type: LoadBalancer
   watchers:
-    gateways:
-    - name: "webhook-gateway-2"
-      port: "9070"
-      endpoint: "/notifications"
     sensors:
     - name: "webhook-sensor"
-    - name: "multi-signal-sensor"
-    - name: "webhook-time-filter-sensor"
-    - name: "dsp-sensor"
