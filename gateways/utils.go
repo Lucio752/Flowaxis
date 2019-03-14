@@ -17,31 +17,15 @@ limitations under the License.
 package gateways
 
 import (
-	"time"
-
+	"github.com/argoproj/argo-events/common"
 	"k8s.io/apimachinery/pkg/util/wait"
 )
 
-// SetValidateReason set the result of event source validation
-func SetValidEventSource(v *ValidEventSource, reason string, valid bool) {
-	v.Reason = reason
-	v.IsValid = valid
-}
-
-// InitBackoff initializes backoff
-func InitBackoff(backoff *wait.Backoff) {
-	if backoff == nil {
-		backoff = &wait.Backoff{
-			Steps:    1,
-			Duration: 1,
-		}
-	}
-	backoff.Duration = backoff.Duration * time.Second
-}
-
 // General connection helper
 func Connect(backoff *wait.Backoff, conn func() error) error {
-	InitBackoff(backoff)
+	if backoff == nil {
+		backoff = &common.DefaultRetry
+	}
 	err := wait.ExponentialBackoff(*backoff, func() (bool, error) {
 		if err := conn(); err != nil {
 			return false, nil
