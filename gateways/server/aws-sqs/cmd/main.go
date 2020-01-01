@@ -33,14 +33,8 @@ func main() {
 	}
 	clientset := kubernetes.NewForConfigOrDie(restConfig)
 
-	namespace, ok := os.LookupEnv(common.EnvVarNamespace)
-	if !ok {
-		panic("namespace is not provided")
-	}
-
 	server.StartGateway(&aws_sqs.EventListener{
 		Logger:    common.NewArgoEventsLogger(),
 		K8sClient: clientset,
-		Namespace: namespace,
 	})
 }
