@@ -1,9 +1,10 @@
 apiVersion: argoproj.io/v1alpha1
 kind: EventSource
 metadata:
-  name: minio-event-source
+  name: minio
 spec:
-  type: minio
+  template:
+    serviceAccountName: argo-events-sa # assign a service account with `get` permissions for secrets.
   minio:
     example:
       # bucket information
